@@ -1,34 +1,23 @@
 # Release workflow
 
-1. Create the release branch
-2. Update the project version and tag
-3. Build the artifacts
-4. Verify the artifacts
-5. Move master branch to the next version
-6. Write release notes
+Releases are cut from reviewed commits on `master` and built and published through the external release pipeline. Legacy `branch-*` maintenance branches are deprecated, and creating a GitHub Release in this repository no longer triggers an in-repository publishing workflow.
 
-# Steps in detail
+## Steps
 
-1. Create the release branch
+1. Prepare the version bump via a pull request against `master`:
 
-```
-git clone https://github.com/streamnative/function-mesh
-git checkout -b branch-x.y
-./bump_version.sh x.y.z
-git add .
-git commit -m "Update release version"
-git push origin branch-x.y
+```sh
+./bump_version.sh X.Y.Z
 ```
 
-2. Update the project version and tag
+2. After the pull request is reviewed and merged into `master`, create and push the release tag on the merged `master` commit:
 
-```
-git tag vX.Y.Z
+```sh
+git fetch origin master
+git tag vX.Y.Z origin/master
 git push origin vX.Y.Z
 ```
 
-3. Click the release button
+3. Trigger the release build and publication for `vX.Y.Z` in the release pipeline, which builds, scans, signs, and publishes the multi-platform container images (`linux/amd64` and `linux/arm64`) and release artifacts.
 
-Click the release button and draft a new release. When publish the release, the Action CI will automatically trigger the release process, build the corresponding image, and push it to docker_hub.
-
-The release workflow publishes multi-platform Docker images for `linux/amd64` and `linux/arm64`.
+4. Verify the published images and release artifacts, then update `master` to the next development version when needed.
