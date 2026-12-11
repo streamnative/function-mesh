@@ -28,6 +28,9 @@ PLATFORM_LIST := $(subst $(comma), ,$(PLATFORMS))
 PRIMARY_PLATFORM := $(word 1,$(PLATFORM_LIST))
 MULTI_PLATFORM_BUILD := $(if $(filter 1,$(words $(PLATFORM_LIST))),false,true)
 IMAGE_BUILD_PUSH ?= $(MULTI_PLATFORM_BUILD)
+# Provenance is disabled until signed provenance is published. Image builds pass
+# --provenance=false; the variable also covers builds started by tools such as opm.
+export BUILDX_NO_DEFAULT_ATTESTATIONS := 1
 GO_MAJOR_VERSION := $(shell $(GO) version | cut -c 14- | cut -d' ' -f1 | cut -d'.' -f1)
 GO_MINOR_VERSION := $(shell $(GO) version | cut -c 14- | cut -d' ' -f1 | cut -d'.' -f2)
 
@@ -140,17 +143,17 @@ generate: controller-gen
 # Build the docker image
 docker-build: test
 ifeq ($(MULTI_PLATFORM_BUILD),true)
-	docker buildx build --platform $(PLATFORMS) --push -t ${IMG} .
+	docker buildx build --provenance=false --platform $(PLATFORMS) --push -t ${IMG} .
 else
-	docker build --platform $(PRIMARY_PLATFORM) -t ${IMG} .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -t ${IMG} .
 endif
 
 # Build image for red hat certification
 docker-build-redhat:
 ifeq ($(MULTI_PLATFORM_BUILD),true)
-	docker buildx build --platform $(PLATFORMS) --push -f redhat.Dockerfile -t ${IMG} --build-arg VERSION=${VERSION} --no-cache .
+	docker buildx build --provenance=false --platform $(PLATFORMS) --push -f redhat.Dockerfile -t ${IMG} --build-arg VERSION=${VERSION} --no-cache .
 else
-	docker build --platform $(PRIMARY_PLATFORM) -f redhat.Dockerfile -t ${IMG} --build-arg VERSION=${VERSION} --no-cache .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -f redhat.Dockerfile -t ${IMG} --build-arg VERSION=${VERSION} --no-cache .
 endif
 
 # Push the docker image
@@ -189,7 +192,7 @@ bundle: yq kustomize manifests
 # Build the bundle image.
 .PHONY: bundle-build
 bundle-build:
-	docker build --platform $(PRIMARY_PLATFORM) -f bundle.Dockerfile -t $(BUNDLE_IMG) .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -f bundle.Dockerfile -t $(BUNDLE_IMG) .
 
 .PHONY: bundle-push
 bundle-push: ## Push the bundle image.
@@ -206,9 +209,9 @@ release: manifests kustomize crd rbac manager operator-docker-image helm-crds
 
 operator-docker-image: test
 ifeq ($(MULTI_PLATFORM_BUILD),true)
-	docker buildx build --platform $(PLATFORMS) --push -f operator.Dockerfile -t $(OPERATOR_IMG) -t $(OPERATOR_IMG_LATEST) .
+	docker buildx build --provenance=false --platform $(PLATFORMS) --push -f operator.Dockerfile -t $(OPERATOR_IMG) -t $(OPERATOR_IMG_LATEST) .
 else
-	docker build --platform $(PRIMARY_PLATFORM) -f operator.Dockerfile -t $(OPERATOR_IMG) .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -f operator.Dockerfile -t $(OPERATOR_IMG) .
 	docker tag $(OPERATOR_IMG) $(OPERATOR_IMG_LATEST)
 endif
 
@@ -283,9 +286,9 @@ function-mesh-docker-image-name:
 # Build the docker image without tests
 docker-build-skip-test:
 ifeq ($(MULTI_PLATFORM_BUILD),true)
-	docker buildx build --platform $(PLATFORMS) --push -t ${IMG} .
+	docker buildx build --provenance=false --platform $(PLATFORMS) --push -t ${IMG} .
 else
-	docker build --platform $(PRIMARY_PLATFORM) -t ${IMG} .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -t ${IMG} .
 endif
 
 e2e: skywalking-e2e yq
@@ -327,7 +330,7 @@ redhat-certificated-bundle: yq kustomize manifests
 # Build the bundle image.
 .PHONY: redhat-certificated-bundle-build
 redhat-certificated-bundle-build:
-	docker build --platform $(PRIMARY_PLATFORM) -f bundle.Dockerfile -t $(BUNDLE_IMG) .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -f bundle.Dockerfile -t $(BUNDLE_IMG) .
 
 .PHONY: redhat-certificated-bundle-push
 redhat-certificated-bundle-push: ## Push the bundle image.
@@ -338,9 +341,9 @@ redhat-certificated-bundle-push: ## Push the bundle image.
 .PHONY: redhat-certificated-image-build
 redhat-certificated-image-build:
 ifeq ($(MULTI_PLATFORM_BUILD),true)
-	docker buildx build --platform $(PLATFORMS) --push -f redhat.Dockerfile -t ${OPERATOR_IMG} --build-arg VERSION=${VERSION} --no-cache .
+	docker buildx build --provenance=false --platform $(PLATFORMS) --push -f redhat.Dockerfile -t ${OPERATOR_IMG} --build-arg VERSION=${VERSION} --no-cache .
 else
-	docker build --platform $(PRIMARY_PLATFORM) -f redhat.Dockerfile -t ${OPERATOR_IMG} --build-arg VERSION=${VERSION} --no-cache .
+	docker build --provenance=false --platform $(PRIMARY_PLATFORM) -f redhat.Dockerfile -t ${OPERATOR_IMG} --build-arg VERSION=${VERSION} --no-cache .
 endif
 
 .PHONY: redhat-certificated-image-push
