@@ -1,4 +1,4 @@
-FROM alpine:3.21 as functions-runner
+FROM alpine:3.25 as functions-runner
 
 ARG TARGETARCH
 
