@@ -3,7 +3,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: $(CERTIFICATE_NAMESPACE)/$(CERTIFICATE_NAME)
-    controller-gen.kubebuilder.io/version: v0.15.0
+    controller-gen.kubebuilder.io/version: v0.16.5
   name: backendconfigs.compute.functionmesh.io
 spec:
   conversion:
@@ -1149,6 +1149,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -1255,6 +1256,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -1453,6 +1455,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -1924,6 +1927,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -2030,6 +2034,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -2228,6 +2233,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -2364,6 +2370,7 @@ spec:
                             format: int32
                             type: integer
                           service:
+                            default: ""
                             type: string
                         required:
                         - port
@@ -3303,7 +3310,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: $(CERTIFICATE_NAMESPACE)/$(CERTIFICATE_NAME)
-    controller-gen.kubebuilder.io/version: v0.15.0
+    controller-gen.kubebuilder.io/version: v0.16.5
   name: functionmeshes.compute.functionmesh.io
 spec:
   conversion:
@@ -3571,6 +3578,125 @@ spec:
                           type: object
                       required:
                       - jar
+                      type: object
+                    kafka:
+                      properties:
+                        authConfig:
+                          properties:
+                            genericAuth:
+                              properties:
+                                clientAuthenticationParameters:
+                                  type: string
+                                clientAuthenticationPlugin:
+                                  type: string
+                              required:
+                              - clientAuthenticationParameters
+                              - clientAuthenticationPlugin
+                              type: object
+                            oauth2Config:
+                              properties:
+                                audience:
+                                  type: string
+                                issuerUrl:
+                                  type: string
+                                keySecretKey:
+                                  type: string
+                                keySecretName:
+                                  type: string
+                                scope:
+                                  type: string
+                              required:
+                              - audience
+                              - issuerUrl
+                              - keySecretKey
+                              - keySecretName
+                              type: object
+                            plainAuthConfig:
+                              properties:
+                                passwordKey:
+                                  type: string
+                                secretName:
+                                  type: string
+                                usernameKey:
+                                  type: string
+                              required:
+                              - secretName
+                              type: object
+                          type: object
+                        bootstrapServers:
+                          type: string
+                        consumerConfig:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        inputSchemaConfigs:
+                          additionalProperties:
+                            properties:
+                              subject:
+                                type: string
+                              type:
+                                type: string
+                              version:
+                                format: int32
+                                type: integer
+                            type: object
+                          type: object
+                        outputSchemaConfig:
+                          properties:
+                            subject:
+                              type: string
+                            type:
+                              type: string
+                            version:
+                              format: int32
+                              type: integer
+                          type: object
+                        producerConfig:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        schemaRegistry:
+                          properties:
+                            authConfig:
+                              properties:
+                                basicAuthConfig:
+                                  properties:
+                                    passwordKey:
+                                      default: password
+                                      type: string
+                                    secretName:
+                                      type: string
+                                    usernameKey:
+                                      default: username
+                                      type: string
+                                  required:
+                                  - secretName
+                                  type: object
+                                oauth2Config:
+                                  properties:
+                                    audience:
+                                      type: string
+                                    issuerUrl:
+                                      type: string
+                                    keySecretKey:
+                                      type: string
+                                    keySecretName:
+                                      type: string
+                                    scope:
+                                      type: string
+                                  required:
+                                  - audience
+                                  - issuerUrl
+                                  - keySecretKey
+                                  - keySecretName
+                                  type: object
+                              type: object
+                            url:
+                              type: string
+                          type: object
+                        tlsConfig:
+                          properties:
+                            enabled:
+                              type: boolean
+                          type: object
                       type: object
                     logTopic:
                       type: string
@@ -4799,6 +4925,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -4905,6 +5032,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -5103,6 +5231,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -5574,6 +5703,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -5680,6 +5810,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -5878,6 +6009,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -6014,6 +6146,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -7752,6 +7885,125 @@ spec:
                       required:
                       - jar
                       type: object
+                    kafka:
+                      properties:
+                        authConfig:
+                          properties:
+                            genericAuth:
+                              properties:
+                                clientAuthenticationParameters:
+                                  type: string
+                                clientAuthenticationPlugin:
+                                  type: string
+                              required:
+                              - clientAuthenticationParameters
+                              - clientAuthenticationPlugin
+                              type: object
+                            oauth2Config:
+                              properties:
+                                audience:
+                                  type: string
+                                issuerUrl:
+                                  type: string
+                                keySecretKey:
+                                  type: string
+                                keySecretName:
+                                  type: string
+                                scope:
+                                  type: string
+                              required:
+                              - audience
+                              - issuerUrl
+                              - keySecretKey
+                              - keySecretName
+                              type: object
+                            plainAuthConfig:
+                              properties:
+                                passwordKey:
+                                  type: string
+                                secretName:
+                                  type: string
+                                usernameKey:
+                                  type: string
+                              required:
+                              - secretName
+                              type: object
+                          type: object
+                        bootstrapServers:
+                          type: string
+                        consumerConfig:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        inputSchemaConfigs:
+                          additionalProperties:
+                            properties:
+                              subject:
+                                type: string
+                              type:
+                                type: string
+                              version:
+                                format: int32
+                                type: integer
+                            type: object
+                          type: object
+                        outputSchemaConfig:
+                          properties:
+                            subject:
+                              type: string
+                            type:
+                              type: string
+                            version:
+                              format: int32
+                              type: integer
+                          type: object
+                        producerConfig:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        schemaRegistry:
+                          properties:
+                            authConfig:
+                              properties:
+                                basicAuthConfig:
+                                  properties:
+                                    passwordKey:
+                                      default: password
+                                      type: string
+                                    secretName:
+                                      type: string
+                                    usernameKey:
+                                      default: username
+                                      type: string
+                                  required:
+                                  - secretName
+                                  type: object
+                                oauth2Config:
+                                  properties:
+                                    audience:
+                                      type: string
+                                    issuerUrl:
+                                      type: string
+                                    keySecretKey:
+                                      type: string
+                                    keySecretName:
+                                      type: string
+                                    scope:
+                                      type: string
+                                  required:
+                                  - audience
+                                  - issuerUrl
+                                  - keySecretKey
+                                  - keySecretName
+                                  type: object
+                              type: object
+                            url:
+                              type: string
+                          type: object
+                        tlsConfig:
+                          properties:
+                            enabled:
+                              type: boolean
+                          type: object
+                      type: object
                     logTopic:
                       type: string
                     logTopicAgent:
@@ -8880,6 +9132,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -8986,6 +9239,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -9184,6 +9438,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -9655,6 +9910,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -9761,6 +10017,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -9959,6 +10216,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -10095,6 +10353,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -11519,6 +11778,125 @@ spec:
                       required:
                       - jar
                       type: object
+                    kafka:
+                      properties:
+                        authConfig:
+                          properties:
+                            genericAuth:
+                              properties:
+                                clientAuthenticationParameters:
+                                  type: string
+                                clientAuthenticationPlugin:
+                                  type: string
+                              required:
+                              - clientAuthenticationParameters
+                              - clientAuthenticationPlugin
+                              type: object
+                            oauth2Config:
+                              properties:
+                                audience:
+                                  type: string
+                                issuerUrl:
+                                  type: string
+                                keySecretKey:
+                                  type: string
+                                keySecretName:
+                                  type: string
+                                scope:
+                                  type: string
+                              required:
+                              - audience
+                              - issuerUrl
+                              - keySecretKey
+                              - keySecretName
+                              type: object
+                            plainAuthConfig:
+                              properties:
+                                passwordKey:
+                                  type: string
+                                secretName:
+                                  type: string
+                                usernameKey:
+                                  type: string
+                              required:
+                              - secretName
+                              type: object
+                          type: object
+                        bootstrapServers:
+                          type: string
+                        consumerConfig:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        inputSchemaConfigs:
+                          additionalProperties:
+                            properties:
+                              subject:
+                                type: string
+                              type:
+                                type: string
+                              version:
+                                format: int32
+                                type: integer
+                            type: object
+                          type: object
+                        outputSchemaConfig:
+                          properties:
+                            subject:
+                              type: string
+                            type:
+                              type: string
+                            version:
+                              format: int32
+                              type: integer
+                          type: object
+                        producerConfig:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        schemaRegistry:
+                          properties:
+                            authConfig:
+                              properties:
+                                basicAuthConfig:
+                                  properties:
+                                    passwordKey:
+                                      default: password
+                                      type: string
+                                    secretName:
+                                      type: string
+                                    usernameKey:
+                                      default: username
+                                      type: string
+                                  required:
+                                  - secretName
+                                  type: object
+                                oauth2Config:
+                                  properties:
+                                    audience:
+                                      type: string
+                                    issuerUrl:
+                                      type: string
+                                    keySecretKey:
+                                      type: string
+                                    keySecretName:
+                                      type: string
+                                    scope:
+                                      type: string
+                                  required:
+                                  - audience
+                                  - issuerUrl
+                                  - keySecretKey
+                                  - keySecretName
+                                  type: object
+                              type: object
+                            url:
+                              type: string
+                          type: object
+                        tlsConfig:
+                          properties:
+                            enabled:
+                              type: boolean
+                          type: object
+                      type: object
                     logTopic:
                       type: string
                     logTopicAgent:
@@ -12733,6 +13111,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -12839,6 +13218,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -13037,6 +13417,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -13508,6 +13889,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -13614,6 +13996,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -13812,6 +14195,7 @@ spec:
                                         format: int32
                                         type: integer
                                       service:
+                                        default: ""
                                         type: string
                                     required:
                                     - port
@@ -13948,6 +14332,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -15255,7 +15640,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: $(CERTIFICATE_NAMESPACE)/$(CERTIFICATE_NAME)
-    controller-gen.kubebuilder.io/version: v0.15.0
+    controller-gen.kubebuilder.io/version: v0.16.5
   name: functions.compute.functionmesh.io
 spec:
   conversion:
@@ -15520,6 +15905,125 @@ spec:
                     type: object
                 required:
                 - jar
+                type: object
+              kafka:
+                properties:
+                  authConfig:
+                    properties:
+                      genericAuth:
+                        properties:
+                          clientAuthenticationParameters:
+                            type: string
+                          clientAuthenticationPlugin:
+                            type: string
+                        required:
+                        - clientAuthenticationParameters
+                        - clientAuthenticationPlugin
+                        type: object
+                      oauth2Config:
+                        properties:
+                          audience:
+                            type: string
+                          issuerUrl:
+                            type: string
+                          keySecretKey:
+                            type: string
+                          keySecretName:
+                            type: string
+                          scope:
+                            type: string
+                        required:
+                        - audience
+                        - issuerUrl
+                        - keySecretKey
+                        - keySecretName
+                        type: object
+                      plainAuthConfig:
+                        properties:
+                          passwordKey:
+                            type: string
+                          secretName:
+                            type: string
+                          usernameKey:
+                            type: string
+                        required:
+                        - secretName
+                        type: object
+                    type: object
+                  bootstrapServers:
+                    type: string
+                  consumerConfig:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  inputSchemaConfigs:
+                    additionalProperties:
+                      properties:
+                        subject:
+                          type: string
+                        type:
+                          type: string
+                        version:
+                          format: int32
+                          type: integer
+                      type: object
+                    type: object
+                  outputSchemaConfig:
+                    properties:
+                      subject:
+                        type: string
+                      type:
+                        type: string
+                      version:
+                        format: int32
+                        type: integer
+                    type: object
+                  producerConfig:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  schemaRegistry:
+                    properties:
+                      authConfig:
+                        properties:
+                          basicAuthConfig:
+                            properties:
+                              passwordKey:
+                                default: password
+                                type: string
+                              secretName:
+                                type: string
+                              usernameKey:
+                                default: username
+                                type: string
+                            required:
+                            - secretName
+                            type: object
+                          oauth2Config:
+                            properties:
+                              audience:
+                                type: string
+                              issuerUrl:
+                                type: string
+                              keySecretKey:
+                                type: string
+                              keySecretName:
+                                type: string
+                              scope:
+                                type: string
+                            required:
+                            - audience
+                            - issuerUrl
+                            - keySecretKey
+                            - keySecretName
+                            type: object
+                        type: object
+                      url:
+                        type: string
+                    type: object
+                  tlsConfig:
+                    properties:
+                      enabled:
+                        type: boolean
+                    type: object
                 type: object
               logTopic:
                 type: string
@@ -16748,6 +17252,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -16854,6 +17359,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -17052,6 +17558,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -17523,6 +18030,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -17629,6 +18137,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -17827,6 +18336,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -17963,6 +18473,7 @@ spec:
                             format: int32
                             type: integer
                           service:
+                            default: ""
                             type: string
                         required:
                         - port
@@ -19519,7 +20030,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: $(CERTIFICATE_NAMESPACE)/$(CERTIFICATE_NAME)
-    controller-gen.kubebuilder.io/version: v0.15.0
+    controller-gen.kubebuilder.io/version: v0.16.5
   name: sinks.compute.functionmesh.io
 spec:
   conversion:
@@ -19779,6 +20290,125 @@ spec:
                     type: object
                 required:
                 - jar
+                type: object
+              kafka:
+                properties:
+                  authConfig:
+                    properties:
+                      genericAuth:
+                        properties:
+                          clientAuthenticationParameters:
+                            type: string
+                          clientAuthenticationPlugin:
+                            type: string
+                        required:
+                        - clientAuthenticationParameters
+                        - clientAuthenticationPlugin
+                        type: object
+                      oauth2Config:
+                        properties:
+                          audience:
+                            type: string
+                          issuerUrl:
+                            type: string
+                          keySecretKey:
+                            type: string
+                          keySecretName:
+                            type: string
+                          scope:
+                            type: string
+                        required:
+                        - audience
+                        - issuerUrl
+                        - keySecretKey
+                        - keySecretName
+                        type: object
+                      plainAuthConfig:
+                        properties:
+                          passwordKey:
+                            type: string
+                          secretName:
+                            type: string
+                          usernameKey:
+                            type: string
+                        required:
+                        - secretName
+                        type: object
+                    type: object
+                  bootstrapServers:
+                    type: string
+                  consumerConfig:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  inputSchemaConfigs:
+                    additionalProperties:
+                      properties:
+                        subject:
+                          type: string
+                        type:
+                          type: string
+                        version:
+                          format: int32
+                          type: integer
+                      type: object
+                    type: object
+                  outputSchemaConfig:
+                    properties:
+                      subject:
+                        type: string
+                      type:
+                        type: string
+                      version:
+                        format: int32
+                        type: integer
+                    type: object
+                  producerConfig:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  schemaRegistry:
+                    properties:
+                      authConfig:
+                        properties:
+                          basicAuthConfig:
+                            properties:
+                              passwordKey:
+                                default: password
+                                type: string
+                              secretName:
+                                type: string
+                              usernameKey:
+                                default: username
+                                type: string
+                            required:
+                            - secretName
+                            type: object
+                          oauth2Config:
+                            properties:
+                              audience:
+                                type: string
+                              issuerUrl:
+                                type: string
+                              keySecretKey:
+                                type: string
+                              keySecretName:
+                                type: string
+                              scope:
+                                type: string
+                            required:
+                            - audience
+                            - issuerUrl
+                            - keySecretKey
+                            - keySecretName
+                            type: object
+                        type: object
+                      url:
+                        type: string
+                    type: object
+                  tlsConfig:
+                    properties:
+                      enabled:
+                        type: boolean
+                    type: object
                 type: object
               logTopic:
                 type: string
@@ -20908,6 +21538,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -21014,6 +21645,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -21212,6 +21844,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -21683,6 +22316,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -21789,6 +22423,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -21987,6 +22622,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -22123,6 +22759,7 @@ spec:
                             format: int32
                             type: integer
                           service:
+                            default: ""
                             type: string
                         required:
                         - port
@@ -23431,7 +24068,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: $(CERTIFICATE_NAMESPACE)/$(CERTIFICATE_NAME)
-    controller-gen.kubebuilder.io/version: v0.15.0
+    controller-gen.kubebuilder.io/version: v0.16.5
   name: sources.compute.functionmesh.io
 spec:
   conversion:
@@ -23625,6 +24262,125 @@ spec:
                     type: object
                 required:
                 - jar
+                type: object
+              kafka:
+                properties:
+                  authConfig:
+                    properties:
+                      genericAuth:
+                        properties:
+                          clientAuthenticationParameters:
+                            type: string
+                          clientAuthenticationPlugin:
+                            type: string
+                        required:
+                        - clientAuthenticationParameters
+                        - clientAuthenticationPlugin
+                        type: object
+                      oauth2Config:
+                        properties:
+                          audience:
+                            type: string
+                          issuerUrl:
+                            type: string
+                          keySecretKey:
+                            type: string
+                          keySecretName:
+                            type: string
+                          scope:
+                            type: string
+                        required:
+                        - audience
+                        - issuerUrl
+                        - keySecretKey
+                        - keySecretName
+                        type: object
+                      plainAuthConfig:
+                        properties:
+                          passwordKey:
+                            type: string
+                          secretName:
+                            type: string
+                          usernameKey:
+                            type: string
+                        required:
+                        - secretName
+                        type: object
+                    type: object
+                  bootstrapServers:
+                    type: string
+                  consumerConfig:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  inputSchemaConfigs:
+                    additionalProperties:
+                      properties:
+                        subject:
+                          type: string
+                        type:
+                          type: string
+                        version:
+                          format: int32
+                          type: integer
+                      type: object
+                    type: object
+                  outputSchemaConfig:
+                    properties:
+                      subject:
+                        type: string
+                      type:
+                        type: string
+                      version:
+                        format: int32
+                        type: integer
+                    type: object
+                  producerConfig:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  schemaRegistry:
+                    properties:
+                      authConfig:
+                        properties:
+                          basicAuthConfig:
+                            properties:
+                              passwordKey:
+                                default: password
+                                type: string
+                              secretName:
+                                type: string
+                              usernameKey:
+                                default: username
+                                type: string
+                            required:
+                            - secretName
+                            type: object
+                          oauth2Config:
+                            properties:
+                              audience:
+                                type: string
+                              issuerUrl:
+                                type: string
+                              keySecretKey:
+                                type: string
+                              keySecretName:
+                                type: string
+                              scope:
+                                type: string
+                            required:
+                            - audience
+                            - issuerUrl
+                            - keySecretKey
+                            - keySecretName
+                            type: object
+                        type: object
+                      url:
+                        type: string
+                    type: object
+                  tlsConfig:
+                    properties:
+                      enabled:
+                        type: boolean
+                    type: object
                 type: object
               logTopic:
                 type: string
@@ -24840,6 +25596,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -24946,6 +25703,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -25144,6 +25902,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -25615,6 +26374,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -25721,6 +26481,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -25919,6 +26680,7 @@ spec:
                                   format: int32
                                   type: integer
                                 service:
+                                  default: ""
                                   type: string
                               required:
                               - port
@@ -26055,6 +26817,7 @@ spec:
                             format: int32
                             type: integer
                           service:
+                            default: ""
                             type: string
                         required:
                         - port

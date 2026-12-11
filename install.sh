@@ -56,7 +56,7 @@ EOF
 
 main() {
   local local_kube="kind"
-  local fm_version="v0.30.0"
+  local fm_version="v0.31.0"
   local kind_name="kind"
   local kind_version="v0.7.0"
   local node_num=2
@@ -180,7 +180,13 @@ main() {
   #    fi
 
   if [ "${crd}" == "" ]; then
-    crd="https://github.com/streamnative/function-mesh/releases/download/${fm_version}/crd.yaml"
+    # Releases up to v0.30.x attach crd.yaml; from v0.31.0 the CRDs come from manifests/ at the tag.
+    case "${fm_version}" in
+      v0.[0-9].*|v0.[12][0-9].*|v0.30.*)
+        crd="https://github.com/streamnative/function-mesh/releases/download/${fm_version}/crd.yaml" ;;
+      *)
+        crd="https://raw.githubusercontent.com/streamnative/function-mesh/${fm_version}/manifests/crd.yaml" ;;
+    esac
   fi
 
   need_cmd "sed"
