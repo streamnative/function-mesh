@@ -11,24 +11,29 @@ on:
       - 'LICENSE'
       - 'mesh-worker-service/README.md'
       - 'tools/README.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
-      - name: Free Disk Space (Ubuntu)
-        uses: jlumbroso/free-disk-space@v1.3.0
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # this might remove tools that are actually needed,
-          # if set to "true" but frees about 6 GB
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Free Disk Space (Ubuntu)
+        uses: ./.github/actions/free-disk-space
+        with:
           tool-cache: false
-          # all of these default to true, but feel free to set to
-          # "false" if necessary for your workflow
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: true
-          swap-storage: true
 
       # the runner machine has a disk /dev/sdb1 which mounted to /mnt, and it has more free disk than /dev/sda1.
       # we can use it to save docker's data to avoid bookie error due to lack of disk.
@@ -38,27 +43,19 @@ jobs:
           echo '{ "exec-opts": ["native.cgroupdriver=cgroupfs"], "cgroup-parent": "/actions_job", "data-root": "/mnt/docker" }' | sudo tee /etc/docker/daemon.json
           sudo service docker start
 
-      - name: Checkout
-        uses: actions/checkout@v2
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - name: Setup ssh access to build runner VM
-        uses: ./.github/actions/ssh-access
-        with:
-          limit-access-to-actor: true
-
       - name: Deploy k8s cluster env
-        uses: nick-invision/retry@v2
-        with:
-          timeout_minutes: 60
-          max_attempts: 3
-          retry_on: error
-          command: |
-            .ci/deploy_pulsar_cluster.sh .ci/clusters/values_runner_images.yaml
-          on_retry_command: |
-            .ci/cleanup.sh
+        run: |
+          # Up to 3 attempts of 60 minutes each, cleaning up between attempts.
+          for attempt in 1 2 3; do
+            if timeout 60m .ci/deploy_pulsar_cluster.sh .ci/clusters/values_runner_images.yaml; then
+              exit 0
+            fi
+            echo "::warning::Deploy attempt ${attempt} failed"
+            if [[ "${attempt}" -lt 3 ]]; then
+              .ci/cleanup.sh
+            fi
+          done
+          exit 1
 
       - name: Build runner images
         env:
@@ -69,10 +66,3 @@ jobs:
       - name: Verify function runner
         run: |
           .ci/verify_function_runner.sh
-
-      - name: Wait for ssh connection when build fails
-        uses: ./.github/actions/ssh-access
-        if: failure()
-        continue-on-error: true
-        with:
-          action: wait
