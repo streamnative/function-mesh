@@ -1,6 +1,7 @@
 apiVersion: v1
 entries:
   function-mesh-operator:
+  - {"apiVersion": "v2", "appVersion": "v0.31.0", "created": "2026-12-11T10:11:20.859336Z", "description": "function mesh operator Helm chart for Kubernetes", "digest": "851f846565c4c94d8962c7e4954cf79d0efda8e71bf5637973270b73d7b18214", "home": "https://github.com/streamnative/function-mesh", "name": "function-mesh-operator", "type": "application", "urls": ["https://github.com/streamnative/function-mesh/releases/download/v0.31.0/function-mesh-operator-v0.31.0.tgz"], "version": "v0.31.0"}
   - apiVersion: v2
     appVersion: 0.29.0
     created: "2026-09-28T08:13:08.12630834Z"
