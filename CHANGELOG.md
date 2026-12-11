@@ -1,3 +1,19 @@
+# Function Mesh v0.31.0 Release Notes
+
+## v0.31.0 What's New
+
+* [Image] Use fixed Corretto packages for Java runner releases in #860
+* [Image] Upgrade Function Mesh operator and runner base images to Alpine 3.25 and `pulsar-client` 3.11.0 (moves the standard Python runner from Python 3.12 to Python 3.14) by @jiangpengcheng in #861
+* [Image] Update protobuf in the Python runner to 6.33.5 for protoc 6.31.1 generated instances by @sijie in #864
+* [Security] Bump Go toolchain to 1.26.12, update Go dependencies (`x/net`, `otel`, `grpc`, `klauspost/compress`), and disable default BuildKit provenance until signed provenance is attached in #862, #866, #869
+* [Helm] Converge `function-mesh-operator` Helm chart versioning with the operator `vX.Y.Z` release tag and pin `operator.Dockerfile` base images by digest
+
+## v0.31.0 Release artifacts
+
+* Operator image `docker.io/streamnative/function-mesh:v0.31.0` (`linux/amd64`, `linux/arm64`, on Alpine 3.25 from #861), signed with cosign, with SBOM and provenance attestations
+* Helm chart `function-mesh-operator` version `v0.31.0` on https://charts.functionmesh.io/, also attached to the GitHub Release with its signature and SBOM
+* Not published with this tag: the function runner images under `images/` (the runner changes in #860, #861 and #864 are in the source at this tag, but no runner images are published with it), `streamnative/function-mesh-operator`, and the OLM bundle and catalog images
+
 # Function Mesh v0.30.0 Release Notes
 
 ## v0.30.0 What's New
