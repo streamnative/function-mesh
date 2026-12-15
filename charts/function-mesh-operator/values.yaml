@@ -84,6 +84,7 @@ controllerManager:
   pauseRollout: true
 
 admissionWebhook:
+  # -- Enable webhook defaulting and validation. Disabling webhooks keeps the Function Mesh CRDs and existing custom resources during upgrades.
   enabled: true
   # -- Webhook certificate Secret file mode as a decimal integer (0-511). Default 420 (0644) preserves existing behavior. For non-root hardening, use 288 (0440) with controllerManager.podSecurityContext.fsGroup; see docs/security.md.
   certSecretDefaultMode: 420
