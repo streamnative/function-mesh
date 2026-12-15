@@ -33,9 +33,11 @@ function crd::convert_metadata() {
     # metadata.annotations
     echo "annotations:" | sed  "s/^/$(crd::nindent 1)/"
     if "$webhook_enabled"; then
-        echo "{{- if eq .Values.admissionWebhook.certificate.provider \"cert-manager\" }}" | sed  "s/^/$(crd::nindent 2)/"
-        echo "{{- include \"function-mesh-operator.certManager.annotation\" . | nindent 4 -}}" | sed  "s/^/$(crd::nindent 3)/"
-        echo "{{- end }}" | sed  "s/^/$(crd::nindent 2)/"
+        echo '    {{- if $webhook.enabled }}'
+        echo '      {{- if eq $webhook.certificate.provider "cert-manager" }}'
+        echo '        {{- include "function-mesh-operator.certManager.annotation" . | nindent 4 -}}'
+        echo '      {{- end }}'
+        echo '    {{- end }}'
     fi
     # metadata.annotations - filter out ".cert-manager.io/inject-ca-from"
     "$YQ" '.metadata.annotations | with_entries(select(.key != "cert-manager.io/inject-ca-from"))' "$source" | grep -v "^{}" | sed  "s/^/$(crd::nindent 2)/"
@@ -50,11 +52,13 @@ function crd::convert_spec() {
     # spec
     echo "spec:"
     if "$webhook_enabled"; then
+        echo '  {{- if $webhook.enabled }}'
         echo "conversion:" | sed "s/^/$(crd::nindent 1)/"
         # spec.conversion - filter out ".webhook"
         "$YQ" '.spec.conversion | with_entries(select(.key != "webhook"))' "$source" | grep -v "^{}" | sed "s/^/$(crd::nindent 2)/"
         # spec.conversion.webhook
         crd::convert_webhook "$source" | sed "s/^/$(crd::nindent 2)/"
+        echo '  {{- end }}'
     fi
     # spec - filter out ".conversion"
     "$YQ" '.spec | with_entries(select(.key != "conversion"))' "$source" | grep -v "^{}" | sed "s/^/$(crd::nindent 1)/"
@@ -67,8 +71,8 @@ function crd::convert_webhook() {
     echo "webhook:"
     echo "clientConfig:" | sed  "s/^/$(crd::nindent 1)/"
     # webhook.clientConfig.caBundle
-    echo "{{- if eq .Values.admissionWebhook.certificate.provider \"custom\" }}" | sed  "s/^/$(crd::nindent 2)/"
-    echo "{{- \$caSecret := (lookup \"v1\" \"Secret\" .Values.admissionWebhook.secretsWebhookNamespace (include \"function-mesh-operator.certificate.caSecret\" .)) -}}" | sed  "s/^/$(crd::nindent 3)/"
+    echo "{{- if eq \$webhook.certificate.provider \"custom\" }}" | sed  "s/^/$(crd::nindent 2)/"
+    echo "{{- \$caSecret := (lookup \"v1\" \"Secret\" \$webhook.secretsWebhookNamespace (include \"function-mesh-operator.certificate.caSecret\" .)) -}}" | sed  "s/^/$(crd::nindent 3)/"
     echo "{{- if \$caSecret }}" | sed  "s/^/$(crd::nindent 3)/"
     echo "{{- \$caCert := (b64dec (get \$caSecret.data \"tls.crt\")) -}}" | sed  "s/^/$(crd::nindent 4)/"
     echo "{{ printf (include \"function-mesh-operator.caBundle\" .) (b64enc \$caCert) | nindent 8 }}" | sed  "s/^/$(crd::nindent 4)/"
@@ -91,14 +95,15 @@ function crd::generate_template() {
     local target="$2"
     local webhook_enabled="$3"
 
-    if [ ! -f "$target" ];then
-        tee "$target"
-    fi
-
+    # The parent chart always owns the CRDs. Only conversion and CA injection
+    # depend on the optional admission-webhook subchart and its scoped values.
     > "$target"
-
-    # head
-    echo "{{- if .Values.admissionWebhook.enabled }}" >> "$target"
+    if "$webhook_enabled"; then
+        echo '{{- $webhook := dict }}' >> "$target"
+        echo '{{- if .Values.admissionWebhook.enabled }}' >> "$target"
+        echo '  {{- $webhook = (index .Values "admission-webhook").admissionWebhook }}' >> "$target"
+        echo '{{- end }}' >> "$target"
+    fi
     # apiVersion
     "$YQ" '. | with_entries(select(.key == "apiVersion"))' "$source" | grep -v "^{}" >> "$target"
     # kind
@@ -108,9 +113,7 @@ function crd::generate_template() {
     # spec
     crd::convert_spec "$source" "$webhook_enabled" >> "$target"
     # status
-    "$YQ" '. | with_entries(select(.key == "status"))' "$source" | grep -v "^{}" >> "$target"
-    # end
-    echo "{{- end }}" >> "$target"
+    "$YQ" 'select(has("status")) | {"status": .status}' "$source" >> "$target"
 }
 
 function crd::nindent() {
@@ -120,31 +123,32 @@ function crd::nindent() {
 
 function crd::main() {
     tmp=$(mktemp -d)
+    local target_dir="charts/function-mesh-operator/templates"
 
     # crd-functions
     file="crd-compute.functionmesh.io-functions.yaml"
-    target_file="charts/function-mesh-operator/charts/admission-webhook/templates/$file"
+    target_file="$target_dir/$file"
     source_file="$tmp/$file"
     "$KUSTOMIZE" build config/crd | "$YQ" eval '. | select(.metadata.name == "functions.compute.functionmesh.io")' > "$source_file"
     crd::generate_template "$source_file" "$target_file" true
 
     # crd-sinks
     file="crd-compute.functionmesh.io-sinks.yaml"
-    target_file="charts/function-mesh-operator/charts/admission-webhook/templates/$file"
+    target_file="$target_dir/$file"
     source_file="$tmp/$file"
     "$KUSTOMIZE" build config/crd | "$YQ" eval '. | select(.metadata.name == "sinks.compute.functionmesh.io")' > "$source_file"
     crd::generate_template "$source_file" "$target_file" true
 
     # crd-sources
     file="crd-compute.functionmesh.io-sources.yaml"
-    target_file="charts/function-mesh-operator/charts/admission-webhook/templates/$file"
+    target_file="$target_dir/$file"
     source_file="$tmp/$file"
     "$KUSTOMIZE" build config/crd | "$YQ" eval '. | select(.metadata.name == "sources.compute.functionmesh.io")' > "$source_file"
     crd::generate_template "$source_file" "$target_file" true
 
     # crd-functionmeshes
     file="crd-compute.functionmesh.io-functionmeshes.yaml"
-    target_file="charts/function-mesh-operator/charts/admission-webhook/templates/$file"
+    target_file="$target_dir/$file"
     source_file="$tmp/$file"
     "$KUSTOMIZE" build config/crd | "$YQ" eval '. | select(.metadata.name == "functionmeshes.compute.functionmesh.io")' > "$source_file"
     # set webhook_enabled to false since the functionmeshes don't have webhooks
@@ -152,7 +156,7 @@ function crd::main() {
 
     # crd-backendconfigs
     file="crd-compute.functionmesh.io-backendconfigs.yaml"
-    target_file="charts/function-mesh-operator/charts/admission-webhook/templates/$file"
+    target_file="$target_dir/$file"
     source_file="$tmp/$file"
     "$KUSTOMIZE" build config/crd | "$YQ" eval '. | select(.metadata.name == "backendconfigs.compute.functionmesh.io")' > "$source_file"
     crd::generate_template "$source_file" "$target_file" true

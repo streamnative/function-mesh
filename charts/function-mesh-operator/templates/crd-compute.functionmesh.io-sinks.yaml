@@ -1,20 +1,26 @@
+{{- $webhook := dict }}
 {{- if .Values.admissionWebhook.enabled }}
+  {{- $webhook = (index .Values "admission-webhook").admissionWebhook }}
+{{- end }}
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    {{- if eq .Values.admissionWebhook.certificate.provider "cert-manager" }}
-      {{- include "function-mesh-operator.certManager.annotation" . | nindent 4 -}}
+    {{- if $webhook.enabled }}
+      {{- if eq $webhook.certificate.provider "cert-manager" }}
+        {{- include "function-mesh-operator.certManager.annotation" . | nindent 4 -}}
+      {{- end }}
     {{- end }}
     controller-gen.kubebuilder.io/version: v0.16.5
-  name: sources.compute.functionmesh.io
+  name: sinks.compute.functionmesh.io
 spec:
+  {{- if $webhook.enabled }}
   conversion:
     strategy: Webhook
     webhook:
       clientConfig:
-        {{- if eq .Values.admissionWebhook.certificate.provider "custom" }}
-          {{- $caSecret := (lookup "v1" "Secret" .Values.admissionWebhook.secretsWebhookNamespace (include "function-mesh-operator.certificate.caSecret" .)) -}}
+        {{- if eq $webhook.certificate.provider "custom" }}
+          {{- $caSecret := (lookup "v1" "Secret" $webhook.secretsWebhookNamespace (include "function-mesh-operator.certificate.caSecret" .)) -}}
           {{- if $caSecret }}
             {{- $caCert := (b64dec (get $caSecret.data "tls.crt")) -}}
             {{ printf (include "function-mesh-operator.caBundle" .) (b64enc $caCert) | nindent 8 }}
@@ -28,12 +34,13 @@ spec:
       conversionReviewVersions:
         - v1
         - v1beta1
+  {{- end }}
   group: compute.functionmesh.io
   names:
-    kind: Source
-    listKind: SourceList
-    plural: sources
-    singular: source
+    kind: Sink
+    listKind: SinkList
+    plural: sinks
+    singular: sink
   scope: Namespaced
   versions:
     - name: v1alpha1
@@ -48,28 +55,22 @@ spec:
               type: object
             spec:
               properties:
-                batchSourceConfig:
-                  properties:
-                    discoveryTriggererClassName:
-                      type: string
-                    discoveryTriggererConfig:
-                      type: object
-                      x-kubernetes-preserve-unknown-fields: true
-                  required:
-                    - discoveryTriggererClassName
-                  type: object
+                autoAck:
+                  type: boolean
                 className:
                   type: string
                 cleanupImage:
                   type: string
+                cleanupSubscription:
+                  type: boolean
                 clusterName:
+                  type: string
+                deadLetterTopic:
                   type: string
                 downloaderImage:
                   type: string
                 filebeatImage:
                   type: string
-                forwardSourceMessageProperty:
-                  type: boolean
                 genericRuntime:
                   properties:
                     functionFile:
@@ -144,6 +145,78 @@ spec:
                   type: boolean
                 imagePullPolicy:
                   type: string
+                input:
+                  properties:
+                    customSchemaSources:
+                      additionalProperties:
+                        type: string
+                      type: object
+                    customSerdeSources:
+                      additionalProperties:
+                        type: string
+                      type: object
+                    sourceSpecs:
+                      additionalProperties:
+                        properties:
+                          consumerProperties:
+                            additionalProperties:
+                              type: string
+                            type: object
+                          cryptoConfig:
+                            properties:
+                              consumerCryptoFailureAction:
+                                type: string
+                              cryptoKeyReaderClassName:
+                                type: string
+                              cryptoKeyReaderConfig:
+                                additionalProperties:
+                                  type: string
+                                type: object
+                              cryptoSecrets:
+                                items:
+                                  properties:
+                                    asVolume:
+                                      type: string
+                                    secretKey:
+                                      type: string
+                                    secretName:
+                                      type: string
+                                  required:
+                                    - secretKey
+                                    - secretName
+                                  type: object
+                                type: array
+                              encryptionKeys:
+                                items:
+                                  type: string
+                                type: array
+                              producerCryptoFailureAction:
+                                type: string
+                            type: object
+                          isRegexPattern:
+                            type: boolean
+                          receiverQueueSize:
+                            format: int32
+                            type: integer
+                          schemaProperties:
+                            additionalProperties:
+                              type: string
+                            type: object
+                          schemaType:
+                            type: string
+                          serdeClassname:
+                            type: string
+                        type: object
+                      type: object
+                    topicPattern:
+                      type: string
+                    topics:
+                      items:
+                        type: string
+                      type: array
+                    typeClassName:
+                      type: string
+                  type: object
                 java:
                   properties:
                     entryClass:
@@ -334,6 +407,9 @@ spec:
                     - runtime
                     - sidecar
                   type: string
+                maxMessageRetry:
+                  format: int32
+                  type: integer
                 maxReplicas:
                   format: int32
                   type: integer
@@ -346,98 +422,9 @@ spec:
                   type: string
                 namespace:
                   type: string
-                output:
-                  properties:
-                    customSchemaSinks:
-                      additionalProperties:
-                        type: string
-                      type: object
-                    producerConf:
-                      properties:
-                        batchBuilder:
-                          type: string
-                        batchingConfig:
-                          properties:
-                            batchBuilder:
-                              type: string
-                            batchingMaxBytes:
-                              format: int32
-                              minimum: 1
-                              type: integer
-                            batchingMaxMessages:
-                              format: int32
-                              minimum: 1
-                              type: integer
-                            batchingMaxPublishDelayMs:
-                              default: 10
-                              format: int32
-                              minimum: 1
-                              type: integer
-                            enabled:
-                              default: true
-                              type: boolean
-                            roundRobinRouterBatchingPartitionSwitchFrequency:
-                              format: int32
-                              minimum: 1
-                              type: integer
-                          type: object
-                        compressionType:
-                          enum:
-                            - NONE
-                            - LZ4
-                            - ZLIB
-                            - ZSTD
-                            - SNAPPY
-                          type: string
-                        cryptoConfig:
-                          properties:
-                            consumerCryptoFailureAction:
-                              type: string
-                            cryptoKeyReaderClassName:
-                              type: string
-                            cryptoKeyReaderConfig:
-                              additionalProperties:
-                                type: string
-                              type: object
-                            cryptoSecrets:
-                              items:
-                                properties:
-                                  asVolume:
-                                    type: string
-                                  secretKey:
-                                    type: string
-                                  secretName:
-                                    type: string
-                                required:
-                                  - secretKey
-                                  - secretName
-                                type: object
-                              type: array
-                            encryptionKeys:
-                              items:
-                                type: string
-                              type: array
-                            producerCryptoFailureAction:
-                              type: string
-                          type: object
-                        maxPendingMessages:
-                          format: int32
-                          type: integer
-                        maxPendingMessagesAcrossPartitions:
-                          format: int32
-                          type: integer
-                        useThreadLocalProducers:
-                          type: boolean
-                      type: object
-                    sinkSchemaType:
-                      type: string
-                    sinkSerdeClassName:
-                      type: string
-                    topic:
-                      type: string
-                    typeClassName:
-                      type: string
-                  type: object
+                negativeAckRedeliveryDelayMs:
+                  format: int32
+                  type: integer
                 pod:
                   properties:
                     affinity:
@@ -3947,6 +3934,10 @@ spec:
                         x-kubernetes-int-or-string: true
                       type: object
                   type: object
+                retainKeyOrdering:
+                  type: boolean
+                retainOrdering:
+                  type: boolean
                 runtimeFlags:
                   type: string
                 secretsMap:
@@ -3960,10 +3951,10 @@ spec:
                   type: object
                 showPreciseParallelism:
                   type: boolean
-                sourceConfig:
+                sinkConfig:
                   type: object
                   x-kubernetes-preserve-unknown-fields: true
-                sourceType:
+                sinkType:
                   type: string
                 statefulConfig:
                   properties:
@@ -3984,8 +3975,18 @@ spec:
                         - serviceUrl
                       type: object
                   type: object
+                subscriptionName:
+                  type: string
+                subscriptionPosition:
+                  enum:
+                    - latest
+                    - earliest
+                  type: string
                 tenant:
                   type: string
+                timeout:
+                  format: int32
+                  type: integer
                 volumeMounts:
                   items:
                     properties:
@@ -4051,4 +4052,3 @@ spec:
           specReplicasPath: .spec.replicas
           statusReplicasPath: .status.replicas
         status: {}
-{{- end }}
