@@ -5,6 +5,8 @@ FROM ${PULSAR_IMAGE}:${PULSAR_IMAGE_TAG} as pulsar
 
 FROM python:${PYTHON_VERSION}-alpine
 
+RUN apk add --no-cache --upgrade 'busybox>=1.38.0-r12' 'sqlite-libs>=3.54.1-r1'
+
 ARG TARGETARCH
 
 ENV GID=10001
