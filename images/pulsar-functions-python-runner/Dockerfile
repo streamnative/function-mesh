@@ -24,7 +24,8 @@ RUN if [ -d "/tmp/pulsar/cpp-client" ]; then mv /tmp/pulsar/cpp-client /pulsar/c
 
 # Install some utilities
 RUN apk update \
-     && apk add --no-cache python3 python3-dev tk-dev curl ca-certificates\
+     && apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r1' \
+     && apk add --no-cache python3 python3-dev tk-dev curl ca-certificates \
      && mkdir -p /etc/pki/tls/certs && cp /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt \
      && curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py \
      && mv /usr/lib/python3.*/EXTERNALLY-MANAGED  /tmp/EXTERNALLY-MANAGED.old \

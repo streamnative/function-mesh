@@ -5,6 +5,8 @@ FROM apachepulsar/pulsar-io-kinesis-sink-kinesis_producer:0.15.12 as pulsar-io-k
 FROM apachepulsar/pulsar-io-kinesis-sink-kinesis_producer:1.0.4 as pulsar-io-kinesis-sink-kinesis_producer-1.0
 FROM alpine:3.25 as functions-runner
 
+RUN apk add --no-cache --upgrade 'busybox>=1.38.0-r12'
+
 ENV GID=10001
 ENV UID=10000
 ENV USER=pulsar

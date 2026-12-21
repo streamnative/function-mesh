@@ -1,5 +1,7 @@
 FROM alpine:3.25 as functions-runner
 
+RUN apk add --no-cache --upgrade 'busybox>=1.38.0-r12'
+
 ARG TARGETARCH
 
 ENV GID=10001
