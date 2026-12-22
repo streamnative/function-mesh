@@ -62,6 +62,7 @@ controllerManager:
   #  python: streamnative/pulsar-functions-python-runner:2.10.0.0-rc10
   #  go: streamnative/pulsar-functions-go-runner:2.10.0.0-rc10
   # Digest-pinned Java and Python provider image for qualified data-plane runners.
+  # Published from cloud-secret-provider/ in streamnative/cloud-pulsar-plugins.
   # Enable each runtime independently after validating its image and Workload Identity.
   externalSecretProvider: {}
   #  image: ghcr.io/streamnative/cloud-secret-provider@sha256:<digest>
