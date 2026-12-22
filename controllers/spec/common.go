@@ -1509,7 +1509,7 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 	// maxDirectMemory takes 20% of the total memory, while MaxRamPercentage is 70%, the rest 10% is for misc usage
 	maxDirectMemory := resource.NewScaledQuantity(memory.Value()/5, 0)
 	instanceClasspath := "/pulsar/lib/*"
-	if len(secretMaps) > 0 && Configs.ExternalSecretProviderImages.Java != "" {
+	if len(secretMaps) > 0 && Configs.ExternalSecretProvider.Java && Configs.ExternalSecretProvider.Image != "" {
 		instanceClasspath += ":" + externalSecretMount + "/java/*"
 	}
 	args := []string{
@@ -1542,7 +1542,7 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 	}
 	if len(secretMaps) > 0 {
 		secretProviderArgs := getJavaSecretProviderArgs(secretMaps)
-		if Configs.ExternalSecretProviderImages.Java != "" {
+		if Configs.ExternalSecretProvider.Java && Configs.ExternalSecretProvider.Image != "" {
 			secretProviderArgs = []string{"--secrets_provider", javaExternalSecretProvider}
 		}
 		args = append(args, secretProviderArgs...)
@@ -1589,7 +1589,7 @@ func getProcessPythonRuntimeArgs(name, packageName, clusterName, details, uid st
 	args = append(args, sharedArgs...)
 	if len(secretMaps) > 0 {
 		secretProviderArgs := getPythonSecretProviderArgs(secretMaps)
-		if Configs.ExternalSecretProviderImages.Python != "" {
+		if Configs.ExternalSecretProvider.Python && Configs.ExternalSecretProvider.Image != "" {
 			secretProviderArgs = []string{"--secrets_provider", pythonExternalSecretProvider}
 		}
 		args = append(args, secretProviderArgs...)

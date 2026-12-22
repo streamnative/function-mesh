@@ -18,6 +18,7 @@
 package spec
 
 import (
+	"strings"
 	"testing"
 
 	v1alpha1 "github.com/streamnative/function-mesh/api/compute/v1alpha1"
@@ -29,8 +30,10 @@ func TestMountExternalSecretProvider(t *testing.T) {
 	previous := Configs
 	t.Cleanup(func() { Configs = previous })
 	Configs = DefaultConfigs()
-	Configs.ExternalSecretProviderImages = ExternalSecretProviderImages{
-		Python:     "registry.example/provider@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+	Configs.ExternalSecretProvider = ExternalSecretProviderConfig{
+		Image:      "registry.example/provider@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		Java:       true,
+		Python:     true,
 		PythonPath: "/pulsar/existing",
 	}
 	refs := map[string]v1alpha1.SecretRef{"credential": {Path: "db", Key: "password"}}
@@ -44,6 +47,19 @@ func TestMountExternalSecretProvider(t *testing.T) {
 	pod := statefulSet.Spec.Template.Spec
 	if len(pod.InitContainers) != 1 || len(pod.Volumes) != 1 || pod.Volumes[0].EmptyDir == nil {
 		t.Fatal("expected one provider-copy init container and its emptyDir")
+	}
+	if init := pod.InitContainers[0]; init.Image != Configs.ExternalSecretProvider.Image ||
+		!strings.Contains(init.Command[2], "/provider/python/.") || strings.Contains(init.Command[2], "/provider/java") {
+		t.Fatalf("unexpected Python artifact copy command: %v", init.Command)
+	}
+	javaSet := statefulSet.DeepCopy()
+	javaSet.Spec.Template.Spec = corev1.PodSpec{Containers: []corev1.Container{{Env: generateBasicContainerEnv(refs, nil)}}}
+	if err := mountExternalSecretProvider(javaSet, &v1alpha1.JavaRuntime{}, nil, refs); err != nil {
+		t.Fatal(err)
+	}
+	if init := javaSet.Spec.Template.Spec.InitContainers[0]; init.Image != pod.InitContainers[0].Image ||
+		!strings.Contains(init.Command[2], "/provider/java/.") || strings.Contains(init.Command[2], "/provider/python") {
+		t.Fatalf("unexpected Java artifact copy command: %v", init.Command)
 	}
 	container := pod.Containers[0]
 	if len(container.VolumeMounts) != 1 || !container.VolumeMounts[0].ReadOnly {
@@ -59,7 +75,7 @@ func TestExternalSecretProviderRejectsAliasOverride(t *testing.T) {
 	previous := Configs
 	t.Cleanup(func() { Configs = previous })
 	Configs = DefaultConfigs()
-	Configs.ExternalSecretProviderImages.Java = "qualified"
+	Configs.ExternalSecretProvider = ExternalSecretProviderConfig{Image: "qualified", Java: true}
 	refs := map[string]v1alpha1.SecretRef{"credential": {Path: "db", Key: "password"}}
 	policy := v1alpha1.PodPolicy{Env: []corev1.EnvVar{{Name: "credential", Value: "override"}}}
 	if err := ValidateExternalSecretOverrides(&v1alpha1.JavaRuntime{}, nil, refs, policy, nil); err == nil {

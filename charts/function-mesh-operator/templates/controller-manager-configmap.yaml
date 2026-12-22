@@ -11,9 +11,9 @@ metadata:
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+"  "_" }}
 data:
   config.yaml: |
-    {{- if .Values.controllerManager.externalSecretProviderImages }}
-    externalSecretProviderImages:
-{{ toYaml .Values.controllerManager.externalSecretProviderImages | indent 6 }}
+    {{- if .Values.controllerManager.externalSecretProvider }}
+    externalSecretProvider:
+{{ toYaml .Values.controllerManager.externalSecretProvider | indent 6 }}
     {{- end }}
     {{- if .Values.controllerManager.runnerImages }}
     runnerImages:

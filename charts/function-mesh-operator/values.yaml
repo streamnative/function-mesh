@@ -61,11 +61,12 @@ controllerManager:
   #  java: streamnative/pulsar-functions-java-runner:2.10.0.0-rc10
   #  python: streamnative/pulsar-functions-python-runner:2.10.0.0-rc10
   #  go: streamnative/pulsar-functions-go-runner:2.10.0.0-rc10
-  # Digest-pinned provider artifacts for qualified data-plane runner cohorts.
-  # Preserve image-defined import paths for the qualified Python runner with pythonPath.
-  externalSecretProviderImages: {}
-  #  java: registry.example/java-cloud-secret-provider@sha256:<digest>
-  #  python: registry.example/python-cloud-secret-provider@sha256:<digest>
+  # Digest-pinned Java and Python provider image for qualified data-plane runners.
+  # Enable each runtime independently after validating its image and Workload Identity.
+  externalSecretProvider: {}
+  #  image: ghcr.io/streamnative/cloud-secret-provider@sha256:<digest>
+  #  java: true
+  #  python: true
   #  pythonPath: /path/used/by/the/qualified/runner
   # resource labels applied to each function/connector managed by this controller
   # resourceLabels: {}

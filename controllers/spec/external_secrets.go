@@ -38,31 +38,37 @@ const (
 
 var secretProviderDigest = regexp.MustCompile(`^[a-zA-Z0-9._:/-]+@sha256:[a-f0-9]{64}$`)
 
-func validateExternalSecretProviderImages(images ExternalSecretProviderImages) error {
-	for _, image := range []string{images.Java, images.Python} {
-		if image != "" && !secretProviderDigest.MatchString(image) {
-			return fmt.Errorf("external secret provider images must be pinned by sha256 digest")
+func validateExternalSecretProvider(config ExternalSecretProviderConfig) error {
+	if config.Image == "" {
+		if config.Java || config.Python {
+			return fmt.Errorf("external secret provider image is required when enabling a runtime")
 		}
+		return nil
+	}
+	if !secretProviderDigest.MatchString(config.Image) {
+		return fmt.Errorf("external secret provider image must be pinned by sha256 digest")
 	}
 	return nil
 }
 
-func externalSecretProviderImage(java *v1alpha1.JavaRuntime, python *v1alpha1.PythonRuntime, refs map[string]v1alpha1.SecretRef) string {
-	if len(refs) == 0 {
+func externalSecretProviderDirectory(java *v1alpha1.JavaRuntime, python *v1alpha1.PythonRuntime, refs map[string]v1alpha1.SecretRef) string {
+	config := Configs.ExternalSecretProvider
+	if len(refs) == 0 || config.Image == "" {
 		return ""
 	}
 	if java != nil {
-		return Configs.ExternalSecretProviderImages.Java
-	}
-	if python != nil {
-		return Configs.ExternalSecretProviderImages.Python
+		if config.Java {
+			return "java"
+		}
+	} else if python != nil && config.Python {
+		return "python"
 	}
 	return ""
 }
 
 func mountExternalSecretProvider(sts *appsv1.StatefulSet, java *v1alpha1.JavaRuntime, python *v1alpha1.PythonRuntime, refs map[string]v1alpha1.SecretRef) error {
-	image := externalSecretProviderImage(java, python, refs)
-	if image == "" {
+	directory := externalSecretProviderDirectory(java, python, refs)
+	if directory == "" {
 		return nil
 	}
 	pod := &sts.Spec.Template.Spec
@@ -73,10 +79,10 @@ func mountExternalSecretProvider(sts *appsv1.StatefulSet, java *v1alpha1.JavaRun
 	if slices.ContainsFunc(pod.InitContainers, func(c corev1.Container) bool { return c.Name == externalSecretVolume }) {
 		return fmt.Errorf("init container name %q is reserved for the cloud secret provider", externalSecretVolume)
 	}
-	if java == nil && python != nil {
+	if directory == "python" {
 		pythonPath := externalSecretMount + "/python"
-		if Configs.ExternalSecretProviderImages.PythonPath != "" {
-			pythonPath += ":" + Configs.ExternalSecretProviderImages.PythonPath
+		if Configs.ExternalSecretProvider.PythonPath != "" {
+			pythonPath += ":" + Configs.ExternalSecretProvider.PythonPath
 		}
 		container.Env = append(container.Env, corev1.EnvVar{Name: "PYTHONPATH", Value: pythonPath})
 	}
@@ -85,10 +91,11 @@ func mountExternalSecretProvider(sts *appsv1.StatefulSet, java *v1alpha1.JavaRun
 		Name:         externalSecretVolume,
 		VolumeSource: corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}},
 	})
+	target := externalSecretMount + "/" + directory
 	pod.InitContainers = append(pod.InitContainers, corev1.Container{
 		Name:         externalSecretVolume,
-		Image:        image,
-		Command:      []string{"/bin/sh", "-ec", "cp -R /provider/. " + externalSecretMount + "/"},
+		Image:        Configs.ExternalSecretProvider.Image,
+		Command:      []string{"/bin/sh", "-ec", "mkdir -p " + target + " && cp -R /provider/" + directory + "/. " + target + "/"},
 		VolumeMounts: []corev1.VolumeMount{mount},
 	})
 	mount.ReadOnly = true
@@ -98,7 +105,7 @@ func mountExternalSecretProvider(sts *appsv1.StatefulSet, java *v1alpha1.JavaRun
 
 // ValidateExternalSecretOverrides protects the operator-owned provider path and configuration.
 func ValidateExternalSecretOverrides(java *v1alpha1.JavaRuntime, python *v1alpha1.PythonRuntime, refs map[string]v1alpha1.SecretRef, policy v1alpha1.PodPolicy, mounts []corev1.VolumeMount) error {
-	if externalSecretProviderImage(java, python, refs) == "" {
+	if externalSecretProviderDirectory(java, python, refs) == "" {
 		return nil
 	}
 	for _, variable := range policy.Env {

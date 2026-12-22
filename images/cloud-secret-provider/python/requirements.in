@@ -1,5 +1,0 @@
-azure-identity>=1.17,<2
-azure-keyvault-secrets>=4.8,<5
-boto3>=1.34,<2
-google-auth>=2.35,<3
-requests>=2.31,<3
