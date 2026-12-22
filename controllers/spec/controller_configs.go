@@ -31,22 +31,12 @@ type RunnerImages struct {
 	GenericRuntime map[string]string `yaml:"genericRuntime,omitempty"`
 }
 
-// ExternalSecretProviderConfig selects the shared artifact and qualified runtimes.
-type ExternalSecretProviderConfig struct {
-	Image  string `yaml:"image,omitempty"`
-	Java   bool   `yaml:"java,omitempty"`
-	Python bool   `yaml:"python,omitempty"`
-	// PythonPath preserves the qualified runner image's platform-owned import paths.
-	PythonPath string `yaml:"pythonPath,omitempty"`
-}
-
 type ControllerConfigs struct {
-	ExternalSecretProvider ExternalSecretProviderConfig `yaml:"externalSecretProvider,omitempty"`
-	RunnerImages           RunnerImages                 `yaml:"runnerImages,omitempty"`
-	RunnerImagePullSecrets []map[string]string          `yaml:"runnerImagePullSecrets,omitempty"`
-	RunnerImagePullPolicy  corev1.PullPolicy            `yaml:"imagePullPolicy,omitempty"`
-	ResourceLabels         map[string]string            `yaml:"resourceLabels,omitempty"`
-	ResourceAnnotations    map[string]string            `yaml:"resourceAnnotations,omitempty"`
+	RunnerImages           RunnerImages        `yaml:"runnerImages,omitempty"`
+	RunnerImagePullSecrets []map[string]string `yaml:"runnerImagePullSecrets,omitempty"`
+	RunnerImagePullPolicy  corev1.PullPolicy   `yaml:"imagePullPolicy,omitempty"`
+	ResourceLabels         map[string]string   `yaml:"resourceLabels,omitempty"`
+	ResourceAnnotations    map[string]string   `yaml:"resourceAnnotations,omitempty"`
 }
 
 var Configs = DefaultConfigs()
@@ -80,5 +70,5 @@ func ParseControllerConfigs(configFilePath string) error {
 		return err
 	}
 
-	return validateExternalSecretProvider(Configs.ExternalSecretProvider)
+	return nil
 }

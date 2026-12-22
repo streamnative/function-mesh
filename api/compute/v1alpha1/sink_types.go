@@ -63,10 +63,11 @@ type SinkSpec struct {
 
 	// +kubebuilder:validation:Optional
 	// +kubebuilder:pruning:PreserveUnknownFields
-	SinkConfig   *Config                     `json:"sinkConfig,omitempty"`
-	Resources    corev1.ResourceRequirements `json:"resources,omitempty"`
-	SecretsMap   map[string]SecretRef        `json:"secretsMap,omitempty"`
-	VolumeMounts []corev1.VolumeMount        `json:"volumeMounts,omitempty"`
+	SinkConfig      *Config                     `json:"sinkConfig,omitempty"`
+	Resources       corev1.ResourceRequirements `json:"resources,omitempty"`
+	SecretsMap      map[string]SecretRef        `json:"secretsMap,omitempty"`
+	SecretsProvider *SecretsProvider            `json:"secretsProvider,omitempty"`
+	VolumeMounts    []corev1.VolumeMount        `json:"volumeMounts,omitempty"`
 
 	Timeout                      int32            `json:"timeout,omitempty"`
 	NegativeAckRedeliveryDelayMs int32            `json:"negativeAckRedeliveryDelayMs,omitempty"`

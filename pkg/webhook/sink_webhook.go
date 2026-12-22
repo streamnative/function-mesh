@@ -149,7 +149,7 @@ func (webhook *SinkWebhook) ValidateCreate(ctx context.Context, obj runtime.Obje
 	}
 
 	r := obj.(*v1alpha1.Sink) //nolint:ifshort
-	if err := spec.ValidateExternalSecretOverrides(r.Spec.Java, r.Spec.Python, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
 		return nil, err
 	}
 	sinklog.Info("validate create sink", "name", r.Name)
@@ -264,7 +264,7 @@ func (webhook *SinkWebhook) ValidateUpdate(ctx context.Context, oldObj, newObj r
 	}
 
 	r := newObj.(*v1alpha1.Sink) //nolint:ifshort
-	if err := spec.ValidateExternalSecretOverrides(r.Spec.Java, r.Spec.Python, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
 		return nil, err
 	}
 	sinklog.Info("validate update", "name", r.Name)

@@ -361,6 +361,29 @@ type GenericRuntime struct {
 	FunctionFileLocation string `json:"functionFileLocation,omitempty"`
 }
 
+// SecretsProvider selects a custom Pulsar SecretsProvider for a Java or Python runner.
+type SecretsProvider struct {
+	// Fully qualified Java class or dotted Python class name.
+	// +kubebuilder:validation:MinLength=1
+	ClassName string `json:"className"`
+	// Non-sensitive options passed to the provider on the runner command line.
+	Config map[string]string `json:"config,omitempty"`
+	// Omit when the provider is already on the runner's classpath or import path.
+	InitContainer *SecretsProviderInitContainer `json:"initContainer,omitempty"`
+}
+
+// SecretsProviderInitContainer delivers provider code and dependencies to the runner.
+type SecretsProviderInitContainer struct {
+	// +kubebuilder:validation:MinLength=1
+	Image string `json:"image"`
+	// +kubebuilder:validation:Enum=Always;Never;IfNotPresent
+	ImagePullPolicy corev1.PullPolicy `json:"imagePullPolicy,omitempty"`
+	// Absolute directory of JARs or importable Python packages in the image.
+	// +kubebuilder:validation:MinLength=1
+	SourceDir string                       `json:"sourceDir"`
+	Resources *corev1.ResourceRequirements `json:"resources,omitempty"`
+}
+
 type SecretRef struct {
 	Path string `json:"path,omitempty"`
 	Key  string `json:"key,omitempty"`

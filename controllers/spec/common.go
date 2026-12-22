@@ -691,12 +691,13 @@ func GenerateAffinity(affinity *corev1.Affinity, labels map[string]string, disab
 func MakeJavaFunctionCommand(downloadPath, packageFile, name, clusterName, generateLogConfigCommand, logLevel, details, extraDependenciesDir, connectorsDirectory, uid string,
 	memory *resource.Quantity, javaOpts []string, hasPulsarctl, hasWget bool, downloadConfig DownloadServiceConfig,
 	authProvided, tlsProvided bool, secretMaps map[string]v1alpha1.SecretRef,
+	provider *v1alpha1.SecretsProvider,
 	state *v1alpha1.Stateful,
 	tlsConfig TLSConfig, authConfig *v1alpha1.AuthConfig,
 	maxPendingAsyncRequests *int32, logConfigFileName, instancePath, entryClass string) []string {
 	processCommand := setShardIDEnvironmentVariableCommand() + " && " + generateLogConfigCommand +
 		strings.Join(getProcessJavaRuntimeArgs(name, packageFile, clusterName, logLevel, details,
-			extraDependenciesDir, connectorsDirectory, uid, memory, javaOpts, authProvided, tlsProvided, secretMaps, state, tlsConfig,
+			extraDependenciesDir, connectorsDirectory, uid, memory, javaOpts, authProvided, tlsProvided, secretMaps, provider, state, tlsConfig,
 			authConfig, maxPendingAsyncRequests, logConfigFileName, instancePath, entryClass), " ")
 	if downloadPath != "" && !utils.EnableInitContainers {
 		// prepend download command if the downPath is provided
@@ -710,11 +711,12 @@ func MakeJavaFunctionCommand(downloadPath, packageFile, name, clusterName, gener
 
 func MakePythonFunctionCommand(downloadPath, packageFile, name, clusterName, generateLogConfigCommand, details, uid string,
 	hasPulsarctl, hasWget bool, downloadConfig DownloadServiceConfig, authProvided, tlsProvided bool, secretMaps map[string]v1alpha1.SecretRef,
+	provider *v1alpha1.SecretsProvider,
 	state *v1alpha1.Stateful,
 	tlsConfig TLSConfig, authConfig *v1alpha1.AuthConfig) []string {
 	processCommand := setShardIDEnvironmentVariableCommand() + " && " + generateLogConfigCommand +
 		strings.Join(getProcessPythonRuntimeArgs(name, packageFile, clusterName,
-			details, uid, authProvided, tlsProvided, secretMaps, state, tlsConfig, authConfig), " ")
+			details, uid, authProvided, tlsProvided, secretMaps, provider, state, tlsConfig, authConfig), " ")
 	if downloadPath != "" && !utils.EnableInitContainers {
 		// prepend download command if the downPath is provided
 		downloadCommand := strings.Join(GetDownloadCommandWithEnv(downloadPath, packageFile, hasPulsarctl, hasWget,
@@ -1485,6 +1487,7 @@ func setShardIDEnvironmentVariableCommand() string {
 
 func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details, extraDependenciesDir, connectorsDirectory, uid string,
 	memory *resource.Quantity, javaOpts []string, authProvided, tlsProvided bool, secretMaps map[string]v1alpha1.SecretRef,
+	provider *v1alpha1.SecretsProvider,
 	state *v1alpha1.Stateful,
 	tlsConfig TLSConfig, authConfig *v1alpha1.AuthConfig,
 	maxPendingAsyncRequests *int32, logConfigFileName, instancePath, entryClass string) []string {
@@ -1509,8 +1512,8 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 	// maxDirectMemory takes 20% of the total memory, while MaxRamPercentage is 70%, the rest 10% is for misc usage
 	maxDirectMemory := resource.NewScaledQuantity(memory.Value()/5, 0)
 	instanceClasspath := "/pulsar/lib/*"
-	if len(secretMaps) > 0 && Configs.ExternalSecretProvider.Java && Configs.ExternalSecretProvider.Image != "" {
-		instanceClasspath += ":" + externalSecretMount + "/java/*"
+	if provider != nil && provider.InitContainer != nil {
+		instanceClasspath += ":" + providerMount + "/*"
 	}
 	args := []string{
 		"exec",
@@ -1540,13 +1543,7 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 	if connectorsDirectory != "" {
 		args = append(args, "--connectors_directory", connectorsDirectory)
 	}
-	if len(secretMaps) > 0 {
-		secretProviderArgs := getJavaSecretProviderArgs(secretMaps)
-		if Configs.ExternalSecretProvider.Java && Configs.ExternalSecretProvider.Image != "" {
-			secretProviderArgs = []string{"--secrets_provider", javaExternalSecretProvider}
-		}
-		args = append(args, secretProviderArgs...)
-	}
+	args = append(args, providerArgs(provider, secretMaps, "org.apache.pulsar.functions.secretsprovider.EnvironmentBasedSecretsProvider")...)
 	if state != nil && state.Pulsar != nil && state.Pulsar.ServiceURL != "" {
 		statefulArgs := []string{
 			"--state_storage_serviceurl",
@@ -1567,7 +1564,8 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 }
 
 func getProcessPythonRuntimeArgs(name, packageName, clusterName, details, uid string, authProvided, tlsProvided bool,
-	secretMaps map[string]v1alpha1.SecretRef, state *v1alpha1.Stateful, tlsConfig TLSConfig,
+	secretMaps map[string]v1alpha1.SecretRef,
+	provider *v1alpha1.SecretsProvider, state *v1alpha1.Stateful, tlsConfig TLSConfig,
 	authConfig *v1alpha1.AuthConfig) []string {
 	args := []string{
 		"exec",
@@ -1587,13 +1585,7 @@ func getProcessPythonRuntimeArgs(name, packageName, clusterName, details, uid st
 	}
 	sharedArgs := getSharedArgs(details, clusterName, uid, authProvided, tlsProvided, tlsConfig, authConfig)
 	args = append(args, sharedArgs...)
-	if len(secretMaps) > 0 {
-		secretProviderArgs := getPythonSecretProviderArgs(secretMaps)
-		if Configs.ExternalSecretProvider.Python && Configs.ExternalSecretProvider.Image != "" {
-			secretProviderArgs = []string{"--secrets_provider", pythonExternalSecretProvider}
-		}
-		args = append(args, secretProviderArgs...)
-	}
+	args = append(args, providerArgs(provider, secretMaps, "secretsprovider.EnvironmentBasedSecretsProvider")...)
 	if state != nil && state.Pulsar != nil && state.Pulsar.ServiceURL != "" {
 		statefulArgs := []string{
 			"--state_storage_serviceurl",
@@ -2406,28 +2398,6 @@ func getDefaultRunnerPodSecurityContext(uid, gid int64, runAsNonRootEnv string) 
 			Type: corev1.SeccompProfileTypeRuntimeDefault,
 		},
 	}
-}
-
-func getJavaSecretProviderArgs(secretMaps map[string]v1alpha1.SecretRef) []string {
-	var ret []string
-	if len(secretMaps) > 0 {
-		ret = []string{
-			"--secrets_provider",
-			"org.apache.pulsar.functions.secretsprovider.EnvironmentBasedSecretsProvider",
-		}
-	}
-	return ret
-}
-
-func getPythonSecretProviderArgs(secretMaps map[string]v1alpha1.SecretRef) []string {
-	var ret []string
-	if len(secretMaps) > 0 {
-		ret = []string{
-			"--secrets_provider",
-			"secretsprovider.EnvironmentBasedSecretsProvider",
-		}
-	}
-	return ret
 }
 
 // Java command requires memory values in resource.DecimalSI format

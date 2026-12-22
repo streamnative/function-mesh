@@ -79,7 +79,8 @@ func MakeFunctionStatefulSet(ctx context.Context, cli client.Client, function *v
 	if err != nil {
 		return nil, err
 	}
-	if err := mountExternalSecretProvider(statefulSet, function.Spec.Java, function.Spec.Python, function.Spec.SecretsMap); err != nil {
+	if err := installSecretsProvider(&statefulSet.Spec.Template.Spec, FunctionContainerName, function.Spec.SecretsProvider,
+		function.Spec.Runtime, function.Spec.SecretsMap, function.Spec.Pod, function.Spec.VolumeMounts); err != nil {
 		return nil, err
 	}
 	if globalBackendConfigVersion != "" {
@@ -286,7 +287,7 @@ func makeFunctionCommand(function *v1alpha1.Function) []string {
 				spec.Resources.Limits.Memory(),
 				spec.Java.JavaOpts, hasPulsarctl, hasWget, downloadConfig,
 				pulsarAuthSecret(function) != "", pulsarTLSSecret(function) != "",
-				spec.SecretsMap, spec.StateConfig, pulsarTLSConfig,
+				spec.SecretsMap, spec.SecretsProvider, spec.StateConfig, pulsarTLSConfig,
 				pulsarAuthConfig, spec.MaxPendingAsyncRequests,
 				GenerateJavaLogConfigFileName(function.Spec.Java), instancePath, entryClass)
 		}
@@ -297,7 +298,7 @@ func makeFunctionCommand(function *v1alpha1.Function) []string {
 				spec.Name, spec.ClusterName,
 				GeneratePythonLogConfigCommand(spec.Name, spec.Python, spec.LogTopicAgent),
 				generateFunctionDetailsInJSON(function), string(function.UID), hasPulsarctl, hasWget, downloadConfig,
-				pulsarAuthSecret(function) != "", pulsarTLSSecret(function) != "", spec.SecretsMap,
+				pulsarAuthSecret(function) != "", pulsarTLSSecret(function) != "", spec.SecretsMap, spec.SecretsProvider,
 				spec.StateConfig, pulsarTLSConfig, pulsarAuthConfig)
 		}
 	} else if spec.Golang != nil {

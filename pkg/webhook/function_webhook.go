@@ -177,7 +177,7 @@ func (webhook *FunctionWebhook) ValidateCreate(ctx context.Context, obj runtime.
 	}
 
 	r := obj.(*v1alpha1.Function) //nolint:ifshort
-	if err := spec.ValidateExternalSecretOverrides(r.Spec.Java, r.Spec.Python, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
 		return nil, err
 	}
 	functionlog.Info("validate create function", "name", r.Name)
@@ -362,7 +362,7 @@ func (webhook *FunctionWebhook) ValidateUpdate(ctx context.Context, oldObj, newO
 	}
 
 	r := newObj.(*v1alpha1.Function) //nolint:ifshort
-	if err := spec.ValidateExternalSecretOverrides(r.Spec.Java, r.Spec.Python, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
 		return nil, err
 	}
 	functionlog.Info("validate update", "name", r.Name)

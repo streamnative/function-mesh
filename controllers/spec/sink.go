@@ -73,7 +73,8 @@ func MakeSinkStatefulSet(ctx context.Context, cli client.Client, sink *v1alpha1.
 	if err != nil {
 		return nil, err
 	}
-	if err := mountExternalSecretProvider(statefulSet, sink.Spec.Java, sink.Spec.Python, sink.Spec.SecretsMap); err != nil {
+	if err := installSecretsProvider(&statefulSet.Spec.Template.Spec, SinkContainerName, sink.Spec.SecretsProvider,
+		sink.Spec.Runtime, sink.Spec.SecretsMap, sink.Spec.Pod, sink.Spec.VolumeMounts); err != nil {
 		return nil, err
 	}
 	if globalBackendConfigVersion != "" {
@@ -260,7 +261,7 @@ func MakeSinkCommand(sink *v1alpha1.Sink) []string {
 		string(sink.UID),
 		spec.Resources.Limits.Memory(),
 		spec.Java.JavaOpts, hasPulsarctl, hasWget, downloadConfig, spec.Pulsar.AuthSecret != "", spec.Pulsar.TLSSecret != "",
-		spec.SecretsMap, spec.StateConfig, spec.Pulsar.TLSConfig, spec.Pulsar.AuthConfig, nil,
+		spec.SecretsMap, spec.SecretsProvider, spec.StateConfig, spec.Pulsar.TLSConfig, spec.Pulsar.AuthConfig, nil,
 		GenerateJavaLogConfigFileName(spec.Java), instancePath, entryClass)
 }
 
