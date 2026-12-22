@@ -1508,12 +1508,16 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 	}
 	// maxDirectMemory takes 20% of the total memory, while MaxRamPercentage is 70%, the rest 10% is for misc usage
 	maxDirectMemory := resource.NewScaledQuantity(memory.Value()/5, 0)
+	instanceClasspath := "/pulsar/lib/*"
+	if len(secretMaps) > 0 && Configs.ExternalSecretProviderImages.Java != "" {
+		instanceClasspath += ":" + externalSecretMount + "/java/*"
+	}
 	args := []string{
 		"exec",
 		"java",
 		"-cp",
 		classPath,
-		fmt.Sprintf("-D%s=%s", FunctionsInstanceClasspath, "/pulsar/lib/*"),
+		fmt.Sprintf("-D%s=%s", FunctionsInstanceClasspath, instanceClasspath),
 		fmt.Sprintf("-Dlog4j.configurationFile=%s", javaLogConfigPath),
 		"-Dpulsar.function.log.dir=logs/functions",
 		"-Dpulsar.function.log.file=" + fmt.Sprintf("%s-${%s}", name, EnvShardID),
@@ -1538,6 +1542,9 @@ func getProcessJavaRuntimeArgs(name, packageName, clusterName, logLevel, details
 	}
 	if len(secretMaps) > 0 {
 		secretProviderArgs := getJavaSecretProviderArgs(secretMaps)
+		if Configs.ExternalSecretProviderImages.Java != "" {
+			secretProviderArgs = []string{"--secrets_provider", javaExternalSecretProvider}
+		}
 		args = append(args, secretProviderArgs...)
 	}
 	if state != nil && state.Pulsar != nil && state.Pulsar.ServiceURL != "" {
@@ -1582,6 +1589,9 @@ func getProcessPythonRuntimeArgs(name, packageName, clusterName, details, uid st
 	args = append(args, sharedArgs...)
 	if len(secretMaps) > 0 {
 		secretProviderArgs := getPythonSecretProviderArgs(secretMaps)
+		if Configs.ExternalSecretProviderImages.Python != "" {
+			secretProviderArgs = []string{"--secrets_provider", pythonExternalSecretProvider}
+		}
 		args = append(args, secretProviderArgs...)
 	}
 	if state != nil && state.Pulsar != nil && state.Pulsar.ServiceURL != "" {

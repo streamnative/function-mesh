@@ -73,6 +73,9 @@ func MakeSourceStatefulSet(ctx context.Context, cli client.Client, source *v1alp
 	if err != nil {
 		return nil, err
 	}
+	if err := mountExternalSecretProvider(statefulSet, source.Spec.Java, source.Spec.Python, source.Spec.SecretsMap); err != nil {
+		return nil, err
+	}
 	if globalBackendConfigVersion != "" {
 		source.Status.GlobalBackendConfigRevision = globalBackendConfigVersion
 	}

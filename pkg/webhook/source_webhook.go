@@ -23,6 +23,7 @@ import (
 	"fmt"
 
 	"github.com/streamnative/function-mesh/api/compute/v1alpha1"
+	"github.com/streamnative/function-mesh/controllers/spec"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/validation/field"
@@ -158,6 +159,9 @@ func (webhook *SourceWebhook) ValidateCreate(ctx context.Context, obj runtime.Ob
 	}
 
 	r := obj.(*v1alpha1.Source) //nolint:ifshort
+	if err := spec.ValidateExternalSecretOverrides(r.Spec.Java, r.Spec.Python, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	sourcelog.Info("validate create source", "name", r.Name)
 	var allErrs field.ErrorList
 	var fieldErr *field.Error
@@ -250,6 +254,9 @@ func (webhook *SourceWebhook) ValidateUpdate(ctx context.Context, oldObj, newObj
 	}
 
 	r := newObj.(*v1alpha1.Source) //nolint:ifshort
+	if err := spec.ValidateExternalSecretOverrides(r.Spec.Java, r.Spec.Python, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	sourcelog.Info("validate update", "name", r.Name)
 
 	fieldErr := validateKafkaMessagingUnsupported("source", &r.Spec.Messaging)

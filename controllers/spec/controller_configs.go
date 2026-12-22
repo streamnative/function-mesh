@@ -31,12 +31,21 @@ type RunnerImages struct {
 	GenericRuntime map[string]string `yaml:"genericRuntime,omitempty"`
 }
 
+// ExternalSecretProviderImages opts qualified runtimes into SNIP-199 on this data plane.
+type ExternalSecretProviderImages struct {
+	Java   string `yaml:"java,omitempty"`
+	Python string `yaml:"python,omitempty"`
+	// PythonPath preserves the qualified runner image's platform-owned import paths.
+	PythonPath string `yaml:"pythonPath,omitempty"`
+}
+
 type ControllerConfigs struct {
-	RunnerImages           RunnerImages        `yaml:"runnerImages,omitempty"`
-	RunnerImagePullSecrets []map[string]string `yaml:"runnerImagePullSecrets,omitempty"`
-	RunnerImagePullPolicy  corev1.PullPolicy   `yaml:"imagePullPolicy,omitempty"`
-	ResourceLabels         map[string]string   `yaml:"resourceLabels,omitempty"`
-	ResourceAnnotations    map[string]string   `yaml:"resourceAnnotations,omitempty"`
+	ExternalSecretProviderImages ExternalSecretProviderImages `yaml:"externalSecretProviderImages,omitempty"`
+	RunnerImages                 RunnerImages                 `yaml:"runnerImages,omitempty"`
+	RunnerImagePullSecrets       []map[string]string          `yaml:"runnerImagePullSecrets,omitempty"`
+	RunnerImagePullPolicy        corev1.PullPolicy            `yaml:"imagePullPolicy,omitempty"`
+	ResourceLabels               map[string]string            `yaml:"resourceLabels,omitempty"`
+	ResourceAnnotations          map[string]string            `yaml:"resourceAnnotations,omitempty"`
 }
 
 var Configs = DefaultConfigs()
@@ -70,5 +79,5 @@ func ParseControllerConfigs(configFilePath string) error {
 		return err
 	}
 
-	return nil
+	return validateExternalSecretProviderImages(Configs.ExternalSecretProviderImages)
 }

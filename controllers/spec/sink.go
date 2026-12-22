@@ -73,6 +73,9 @@ func MakeSinkStatefulSet(ctx context.Context, cli client.Client, sink *v1alpha1.
 	if err != nil {
 		return nil, err
 	}
+	if err := mountExternalSecretProvider(statefulSet, sink.Spec.Java, sink.Spec.Python, sink.Spec.SecretsMap); err != nil {
+		return nil, err
+	}
 	if globalBackendConfigVersion != "" {
 		sink.Status.GlobalBackendConfigRevision = globalBackendConfigVersion
 	}

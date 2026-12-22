@@ -79,6 +79,9 @@ func MakeFunctionStatefulSet(ctx context.Context, cli client.Client, function *v
 	if err != nil {
 		return nil, err
 	}
+	if err := mountExternalSecretProvider(statefulSet, function.Spec.Java, function.Spec.Python, function.Spec.SecretsMap); err != nil {
+		return nil, err
+	}
 	if globalBackendConfigVersion != "" {
 		function.Status.GlobalBackendConfigRevision = globalBackendConfigVersion
 	}

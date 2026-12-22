@@ -11,6 +11,10 @@ metadata:
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+"  "_" }}
 data:
   config.yaml: |
+    {{- if .Values.controllerManager.externalSecretProviderImages }}
+    externalSecretProviderImages:
+{{ toYaml .Values.controllerManager.externalSecretProviderImages | indent 6 }}
+    {{- end }}
     {{- if .Values.controllerManager.runnerImages }}
     runnerImages:
 {{ toYaml .Values.controllerManager.runnerImages | indent 6 }}
