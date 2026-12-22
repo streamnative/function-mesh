@@ -148,7 +148,7 @@ func validateProviderPod(runtime v1alpha1.Runtime, refs map[string]v1alpha1.Secr
 		}
 		if runtime.Java != nil && (v.Name == "JDK_JAVA_OPTIONS" || v.Name == "JAVA_TOOL_OPTIONS" || v.Name == "_JAVA_OPTIONS") &&
 			(v.ValueFrom != nil || strings.Contains(v.Value, FunctionsInstanceClasspath)) {
-			return fmt.Errorf("Java environment options must not override the provider instance classpath")
+			return fmt.Errorf("environment options must not override the Java provider instance classpath")
 		}
 		seen[v.Name] = true
 	}
