@@ -66,10 +66,11 @@ type FunctionSpec struct {
 	// +kubebuilder:validation:Optional
 	SourceConfig *SourceConnectorSpec `json:"sourceConfig,omitempty"`
 	// +kubebuilder:validation:Optional
-	SinkConfig   *SinkConnectorSpec          `json:"sinkConfig,omitempty"`
-	Resources    corev1.ResourceRequirements `json:"resources,omitempty"`
-	SecretsMap   map[string]SecretRef        `json:"secretsMap,omitempty"`
-	VolumeMounts []corev1.VolumeMount        `json:"volumeMounts,omitempty"`
+	SinkConfig      *SinkConnectorSpec          `json:"sinkConfig,omitempty"`
+	Resources       corev1.ResourceRequirements `json:"resources,omitempty"`
+	SecretsMap      map[string]SecretRef        `json:"secretsMap,omitempty"`
+	SecretsProvider *SecretsProvider            `json:"secretsProvider,omitempty"`
+	VolumeMounts    []corev1.VolumeMount        `json:"volumeMounts,omitempty"`
 
 	Timeout                      int32            `json:"timeout,omitempty"`
 	AutoAck                      *bool            `json:"autoAck,omitempty"`

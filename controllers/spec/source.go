@@ -73,6 +73,10 @@ func MakeSourceStatefulSet(ctx context.Context, cli client.Client, source *v1alp
 	if err != nil {
 		return nil, err
 	}
+	if err := installSecretsProvider(&statefulSet.Spec.Template.Spec, SourceContainerName, source.Spec.SecretsProvider,
+		source.Spec.Runtime, source.Spec.SecretsMap, source.Spec.Pod, source.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	if globalBackendConfigVersion != "" {
 		source.Status.GlobalBackendConfigRevision = globalBackendConfigVersion
 	}
@@ -203,7 +207,7 @@ func makeSourceCommand(source *v1alpha1.Source) []string {
 		string(source.UID),
 		spec.Resources.Limits.Memory(),
 		spec.Java.JavaOpts, hasPulsarctl, hasWget, downloadConfig, spec.Pulsar.AuthSecret != "", spec.Pulsar.TLSSecret != "",
-		spec.SecretsMap, spec.StateConfig, spec.Pulsar.TLSConfig, spec.Pulsar.AuthConfig, nil,
+		spec.SecretsMap, spec.SecretsProvider, spec.StateConfig, spec.Pulsar.TLSConfig, spec.Pulsar.AuthConfig, nil,
 		GenerateJavaLogConfigFileName(spec.Java), instancePath, entryClass)
 }
 

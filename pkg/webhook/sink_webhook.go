@@ -23,6 +23,7 @@ import (
 	"fmt"
 
 	"github.com/streamnative/function-mesh/api/compute/v1alpha1"
+	"github.com/streamnative/function-mesh/controllers/spec"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/validation/field"
@@ -148,6 +149,9 @@ func (webhook *SinkWebhook) ValidateCreate(ctx context.Context, obj runtime.Obje
 	}
 
 	r := obj.(*v1alpha1.Sink) //nolint:ifshort
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	sinklog.Info("validate create sink", "name", r.Name)
 	var allErrs field.ErrorList
 	var fieldErr *field.Error
@@ -260,6 +264,9 @@ func (webhook *SinkWebhook) ValidateUpdate(ctx context.Context, oldObj, newObj r
 	}
 
 	r := newObj.(*v1alpha1.Sink) //nolint:ifshort
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	sinklog.Info("validate update", "name", r.Name)
 
 	fieldErr := validateKafkaMessagingUnsupported("sink", &r.Spec.Messaging)

@@ -23,6 +23,7 @@ import (
 	"fmt"
 
 	"github.com/streamnative/function-mesh/api/compute/v1alpha1"
+	"github.com/streamnative/function-mesh/controllers/spec"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/validation/field"
@@ -176,6 +177,9 @@ func (webhook *FunctionWebhook) ValidateCreate(ctx context.Context, obj runtime.
 	}
 
 	r := obj.(*v1alpha1.Function) //nolint:ifshort
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	functionlog.Info("validate create function", "name", r.Name)
 	var allErrs field.ErrorList
 	var fieldErr *field.Error
@@ -357,7 +361,10 @@ func (webhook *FunctionWebhook) ValidateUpdate(ctx context.Context, oldObj, newO
 		return nil, fmt.Errorf("expected Kind %q got %q", functionKind, req.Kind.Kind)
 	}
 
-	r := oldObj.(*v1alpha1.Function) //nolint:ifshort
+	r := newObj.(*v1alpha1.Function) //nolint:ifshort
+	if err := spec.ValidateSecretsProvider(r.Spec.SecretsProvider, r.Spec.Runtime, r.Spec.SecretsMap, r.Spec.Pod, r.Spec.VolumeMounts); err != nil {
+		return nil, err
+	}
 	functionlog.Info("validate update", "name", r.Name)
 
 	// TODO(user): fill in your validation logic upon object update.
